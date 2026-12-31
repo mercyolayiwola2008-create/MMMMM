@@ -1,0 +1,6 @@
+{
+  "name": "M.Pharm Store",
+  "description": "Standalone pharmacy inventory, point of sale, expiry alerts, reorder planning, pricing intelligence, and business dashboard for M.Pharm Store in Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

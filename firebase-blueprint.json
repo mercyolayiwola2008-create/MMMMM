@@ -1,0 +1,386 @@
+{
+  "entities": {
+    "RoleRecord": {
+      "title": "RoleRecord",
+      "description": "Maps a signed-in Firebase user UID to their M.Pharm Store role (owner or staff).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "StaffAllowlistEntry": {
+      "title": "StaffAllowlistEntry",
+      "description": "Owner-managed allowlist of emails permitted to sign in as staff.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "active": { "type": "boolean" },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "active", "addedBy", "createdAt"]
+    },
+    "Section": {
+      "title": "Section",
+      "description": "Store inventory section (Drugs, Toiletries, Snacks, Drinks and Water, Clothing, Others, or custom).",
+      "type": "object",
+      "properties": {
+        "sectionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "isDefault": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionId", "name", "icon", "isDefault", "sortOrder", "createdAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Supplier contact and typical delivery lead time in days.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "deliveryDays": { "type": "number" },
+        "isImported": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "name", "phone", "deliveryDays", "isImported", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Staff-readable product catalog entry without any cost or margin data.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rawProductId": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 200 },
+        "nameLower": { "type": "string", "maxLength": 200 },
+        "section": { "type": "string", "maxLength": 80 },
+        "unit": { "type": "string", "maxLength": 40 },
+        "strength": { "type": "string", "maxLength": 80 },
+        "form": { "type": "string", "maxLength": 80 },
+        "prescription": { "type": "boolean" },
+        "size": { "type": "string", "maxLength": 40 },
+        "colour": { "type": "string", "maxLength": 40 },
+        "sellPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "minStock": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 160 },
+        "activeBatchesCount": { "type": "number" },
+        "earliestExpiry": { "type": "string", "maxLength": 20 },
+        "totalSoldQty": { "type": "number" },
+        "avgDailySales": { "type": "number" },
+        "lastSoldDate": { "type": "string", "maxLength": 20 },
+        "isImported": { "type": "boolean" },
+        "searchTokens": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "rawProductId", "name", "nameLower", "section", "unit", "sellPrice", "quantity", "minStock", "isImported", "searchTokens", "updatedAt"]
+    },
+    "ProductCost": {
+      "title": "ProductCost",
+      "description": "Owner-only cost and supplier pricing data isolated from staff reads.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "costPrice": { "type": "number" },
+        "avgCostPrice": { "type": "number" },
+        "lastSupplier": { "type": "string", "maxLength": 160 },
+        "isImported": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "costPrice", "avgCostPrice", "isImported", "updatedAt"]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Staff-readable stock batch with quantity and expiry date, without cost price.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "maxLength": 200 },
+        "section": { "type": "string", "maxLength": 80 },
+        "batchNo": { "type": "string", "maxLength": 80 },
+        "expiry": { "type": "string", "maxLength": 20 },
+        "quantity": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 160 },
+        "receivedDate": { "type": "string", "maxLength": 20 },
+        "isImported": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "productId", "productName", "section", "batchNo", "expiry", "quantity", "isImported", "updatedAt"]
+    },
+    "BatchCost": {
+      "title": "BatchCost",
+      "description": "Owner-only unit cost record for a specific stock batch.",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "costPrice": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 160 },
+        "receivedDate": { "type": "string", "maxLength": 20 },
+        "isImported": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "productId", "costPrice", "isImported", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Staff-readable sales receipt without cost or profit fields.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptNo": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 20 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "transfer", "pos"] },
+        "totalAmount": { "type": "number" },
+        "itemsCount": { "type": "number" },
+        "cashierUid": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 120 },
+        "costSynced": { "type": "boolean" },
+        "isImported": { "type": "boolean" },
+        "items": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "receiptNo", "date", "paymentMethod", "totalAmount", "itemsCount", "cashierUid", "cashierName", "costSynced", "isImported", "items", "createdAt"]
+    },
+    "SaleCost": {
+      "title": "SaleCost",
+      "description": "Owner-only cost of goods sold and gross profit breakdown for a sale.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptNo": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 20 },
+        "totalRevenue": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "grossProfit": { "type": "number" },
+        "bySectionRevenue": { "type": "object" },
+        "bySectionCost": { "type": "object" },
+        "items": { "type": "array" },
+        "isImported": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "receiptNo", "date", "totalRevenue", "totalCost", "grossProfit", "isImported", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Staff-readable deliveries, customer returns, supplier returns, and damaged goods log without cost.",
+      "type": "object",
+      "properties": {
+        "movementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["delivery", "return_in", "return_out", "damaged"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "maxLength": 200 },
+        "section": { "type": "string", "maxLength": 80 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchNo": { "type": "string", "maxLength": 80 },
+        "expiry": { "type": "string", "maxLength": 20 },
+        "quantity": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 160 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "costSynced": { "type": "boolean" },
+        "isImported": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["movementId", "type", "date", "productId", "productName", "section", "quantity", "recordedByUid", "recordedByName", "costSynced", "isImported", "createdAt"]
+    },
+    "StockMovementCost": {
+      "title": "StockMovementCost",
+      "description": "Owner-only cost and write-off valuation for stock movements.",
+      "type": "object",
+      "properties": {
+        "movementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["delivery", "return_in", "return_out", "damaged"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitCost": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "writeOffAmount": { "type": "number" },
+        "isImported": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["movementId", "type", "date", "productId", "unitCost", "totalCost", "writeOffAmount", "isImported", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Owner-only store operating expenses.",
+      "type": "object",
+      "properties": {
+        "expenseId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "category": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "isImported": { "type": "boolean" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["expenseId", "date", "category", "amount", "isImported", "createdByUid", "createdAt"]
+    },
+    "CostHistoryEntry": {
+      "title": "CostHistoryEntry",
+      "description": "Owner-only historical supplier unit cost record.",
+      "type": "object",
+      "properties": {
+        "historyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "unitCost": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 160 },
+        "isImported": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["historyId", "productId", "date", "unitCost", "supplier", "isImported", "createdAt"]
+    },
+    "CompetitorPrice": {
+      "title": "CompetitorPrice",
+      "description": "Owner-only price observation at a nearby store.",
+      "type": "object",
+      "properties": {
+        "priceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "maxLength": 200 },
+        "store": { "type": "string", "maxLength": 120 },
+        "price": { "type": "number" },
+        "dateChecked": { "type": "string", "maxLength": 20 },
+        "isImported": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["priceId", "productId", "store", "price", "dateChecked", "isImported", "createdAt"]
+    },
+    "PriceApproval": {
+      "title": "PriceApproval",
+      "description": "Owner-only suggested price change requiring manual approval.",
+      "type": "object",
+      "properties": {
+        "approvalId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "enum": ["margin", "competitor"] },
+        "currentPrice": { "type": "number" },
+        "suggestedPrice": { "type": "number" },
+        "costPrice": { "type": "number" },
+        "minAllowedPrice": { "type": "number" },
+        "competitorStore": { "type": "string", "maxLength": 120 },
+        "competitorPrice": { "type": "number" },
+        "targetMarginPct": { "type": "number" },
+        "minMarginPct": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "maxLength": 40 },
+        "resolvedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["approvalId", "productId", "productName", "type", "currentPrice", "suggestedPrice", "costPrice", "minAllowedPrice", "reason", "status", "createdAt"]
+    },
+    "DailySalesSummary": {
+      "title": "DailySalesSummary",
+      "description": "Staff-readable daily revenue and unit count summary without cost or profit.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "totalSales": { "type": "number" },
+        "totalItems": { "type": "number" },
+        "transactionCount": { "type": "number" },
+        "bySectionSales": { "type": "object" },
+        "bySectionQty": { "type": "object" },
+        "isImported": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "totalSales", "totalItems", "transactionCount", "bySectionSales", "bySectionQty", "isImported", "updatedAt"]
+    },
+    "DailySummary": {
+      "title": "DailySummary",
+      "description": "Owner-only daily financial summary including COGS, gross profit, expenses, write-offs, and net profit.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "totalSales": { "type": "number" },
+        "totalCogs": { "type": "number" },
+        "grossProfit": { "type": "number" },
+        "totalExpenses": { "type": "number" },
+        "totalWriteOffs": { "type": "number" },
+        "netProfit": { "type": "number" },
+        "totalItems": { "type": "number" },
+        "transactionCount": { "type": "number" },
+        "bySectionSales": { "type": "object" },
+        "bySectionCost": { "type": "object" },
+        "bySectionQty": { "type": "object" },
+        "isImported": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "totalSales", "totalCogs", "grossProfit", "totalExpenses", "totalWriteOffs", "netProfit", "totalItems", "transactionCount", "bySectionSales", "bySectionCost", "bySectionQty", "isImported", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Owner-only store configuration including target margin, minimum margin, slow mover window, and contact info.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 250 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "targetMarginPct": { "type": "number" },
+        "minMarginPct": { "type": "number" },
+        "slowMoverDays": { "type": "number" },
+        "slowMoverMaxSold": { "type": "number" },
+        "currency": { "type": "string", "enum": ["NGN"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "targetMarginPct", "minMarginPct", "slowMoverDays", "slowMoverMaxSold", "currency", "updatedAt"]
+    },
+    "ImportJob": {
+      "title": "ImportJob",
+      "description": "Owner-only log of CSV import runs.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["products", "suppliers", "sales_history", "expenses", "cost_history", "competitor_prices"] },
+        "filename": { "type": "string", "maxLength": 200 },
+        "rowCount": { "type": "number" },
+        "importedCount": { "type": "number" },
+        "skippedCount": { "type": "number" },
+        "importedAt": { "type": "string", "format": "date-time" },
+        "importedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["jobId", "type", "filename", "rowCount", "importedCount", "skippedCount", "importedAt", "importedBy"]
+    }
+  },
+  "firestore": {
+    "/roles/{uid}": { "schema": { "$ref": "#/entities/RoleRecord" }, "description": "User role assignments" },
+    "/staffAllowlist/{emailKey}": { "schema": { "$ref": "#/entities/StaffAllowlistEntry" }, "description": "Allowed staff emails managed by owner" },
+    "/sections/{sectionId}": { "schema": { "$ref": "#/entities/Section" }, "description": "Store sections" },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Suppliers and delivery lead times" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Staff-readable products without costs" },
+    "/productCosts/{productId}": { "schema": { "$ref": "#/entities/ProductCost" }, "description": "Owner-only product costs" },
+    "/batches/{batchId}": { "schema": { "$ref": "#/entities/Batch" }, "description": "Staff-readable batches without costs" },
+    "/batchCosts/{batchId}": { "schema": { "$ref": "#/entities/BatchCost" }, "description": "Owner-only batch costs" },
+    "/sales/{saleId}": { "schema": { "$ref": "#/entities/Sale" }, "description": "Staff-readable sales receipts without costs" },
+    "/saleCosts/{saleId}": { "schema": { "$ref": "#/entities/SaleCost" }, "description": "Owner-only sale COGS and gross profit" },
+    "/stockMovements/{movementId}": { "schema": { "$ref": "#/entities/StockMovement" }, "description": "Staff-readable deliveries, returns, and damaged goods" },
+    "/stockMovementCosts/{movementId}": { "schema": { "$ref": "#/entities/StockMovementCost" }, "description": "Owner-only stock movement costs and write-offs" },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Owner-only store expenses" },
+    "/costHistory/{historyId}": { "schema": { "$ref": "#/entities/CostHistoryEntry" }, "description": "Owner-only cost history" },
+    "/competitorPrices/{priceId}": { "schema": { "$ref": "#/entities/CompetitorPrice" }, "description": "Owner-only competitor prices" },
+    "/priceApprovals/{approvalId}": { "schema": { "$ref": "#/entities/PriceApproval" }, "description": "Owner-only price change approval queue" },
+    "/dailySalesSummaries/{date}": { "schema": { "$ref": "#/entities/DailySalesSummary" }, "description": "Staff-readable daily sales summary" },
+    "/dailySummaries/{date}": { "schema": { "$ref": "#/entities/DailySummary" }, "description": "Owner-only daily financial summary" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/StoreSettings" }, "description": "Owner-only store settings" },
+    "/importJobs/{jobId}": { "schema": { "$ref": "#/entities/ImportJob" }, "description": "Owner-only CSV import job logs" }
+  }
+}
